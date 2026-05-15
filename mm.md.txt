@@ -1,0 +1,1360 @@
+# MAHILA-SHAKTI UNNATI - COMPLETE SOP DOCUMENT
+### Standard Operating Procedure (SOP) v1.0 | April 2026
+
+---
+
+## 📋 TABLE OF CONTENTS
+1. [App Screen Inventory](#screen-inventory)
+2. [Detailed Screen Specifications](#detailed-screens)
+3. [Navigation Flow Diagram](#navigation-flow)
+4. [User Workflows](#user-workflows)
+5. [Error Handling](#error-handling)
+6. [Data Validation Rules](#validation-rules)
+7. [Security Protocols](#security)
+
+---
+
+## 1️⃣ APP SCREEN INVENTORY
+
+| Screen ID | Screen Name | Priority | Purpose |
+|-----------|-------------|----------|---------|
+| **S-01** | Splash Screen | Must Have | App branding & initialization |
+| **S-02** | Onboarding (Setup) | Must Have | First-time SHG group setup |
+| **S-03** | PIN/Biometric Setup | Good to Have | Security authentication |
+| **S-04** | Login Screen | Must Have | Daily access authentication |
+| **S-05** | Dashboard (Home) | Must Have | Group overview & quick actions |
+| **S-06** | Members List | Must Have | View all members |
+| **S-07** | Add/Edit Member | Must Have | Member profile management |
+| **S-08** | Member Detail | Must Have | Individual member history |
+| **S-09** | Savings Entry | Must Have | Weekly savings recording |
+| **S-10** | Savings History | Must Have | Member contribution timeline |
+| **S-11** | Loans List | Must Have | Active & past loans |
+| **S-12** | Create Loan | Must Have | New loan application |
+| **S-13** | Loan Detail | Must Have | Repayment tracker |
+| **S-14** | Record Repayment | Must Have | EMI payment entry |
+| **S-15** | Export & Share | Must Have | Data export options |
+| **S-16** | GenAI Tips | Good to Have | Financial literacy module |
+| **S-17** | Settings | Must Have | App configuration |
+| **S-18** | Help & Support | Good to Have | User guidance |
+
+---
+
+## 2️⃣ DETAILED SCREEN SPECIFICATIONS
+
+---
+
+### **S-01: SPLASH SCREEN**
+
+**Purpose:** App initialization & branding  
+**Duration:** 2-3 seconds
+
+#### UI Elements:
+```
+┌─────────────────────────────────────┐
+│                                     │
+│        [App Logo/Icon]              │
+│                                     │
+│    Mahila-Shakti Unnati             │
+│    महिला शक्ति उन्नति               │
+│                                     │
+│    [Loading Animation]              │
+│                                     │
+│    v1.0 | Empowering Women          │
+│                                     │
+└─────────────────────────────────────┘
+```
+
+#### Technical Specs:
+- **Background:** Gradient (Purple #6A1B9A → Pink #EC407A)
+- **Logo:** SVG vector, 120dp × 120dp
+- **Font:** Noto Sans (English), Noto Sans Devanagari (Hindi)
+- **Animation:** Fade-in logo with 500ms duration
+
+#### Logic:
+```kotlin
+// Check Room DB initialization status
+if (isFirstLaunch) {
+    navigate to S-02 (Onboarding)
+} else if (isPINEnabled && !isAuthenticated) {
+    navigate to S-04 (Login)
+} else {
+    navigate to S-05 (Dashboard)
+}
+```
+
+---
+
+### **S-02: ONBOARDING (SETUP SCREEN)**
+
+**Purpose:** First-time SHG group setup  
+**Trigger:** Fresh app install
+
+#### UI Elements:
+```
+┌─────────────────────────────────────────┐
+│  ← Skip                      [Step 1/3] │
+├─────────────────────────────────────────┤
+│                                         │
+│        Welcome to                       │
+│    Mahila-Shakti Unnati!                │
+│                                         │
+│  [Illustration: Women in circle]        │
+│                                         │
+│  Let's set up your SHG group            │
+│                                         │
+│  ┌───────────────────────────────────┐  │
+│  │ Group Name *                      │  │
+│  │ [e.g., Pragati Mahila Mandal]     │  │
+│  └───────────────────────────────────┘  │
+│                                         │
+│  ┌───────────────────────────────────┐  │
+│  │ Weekly Meeting Day *              │  │
+│  │ [Dropdown: Monday/Tuesday/...]    │  │
+│  └───────────────────────────────────┘  │
+│                                         │
+│  ┌───────────────────────────────────┐  │
+│  │ Default Interest Rate (%)         │  │
+│  │ [2.0]                             │  │
+│  └───────────────────────────────────┘  │
+│                                         │
+│         [Continue →]                    │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+#### Validation:
+- Group Name: 3-50 characters, required
+- Meeting Day: Required dropdown selection
+- Interest Rate: 0.1% - 20%, default 2%
+
+#### Logic:
+```kotlin
+onContinueClick {
+    if (validateFields()) {
+        saveGroupConfig()
+        navigate to S-03 (PIN Setup) // Optional
+        // OR S-05 (Dashboard)
+    } else {
+        showError("Please fill all required fields")
+    }
+}
+```
+
+---
+
+### **S-03: PIN/BIOMETRIC SETUP (OPTIONAL)**
+
+**Purpose:** Security layer for app access
+
+#### UI Elements:
+```
+┌─────────────────────────────────────────┐
+│  ← Back                      [Step 2/3] │
+├─────────────────────────────────────────┤
+│                                         │
+│     🔒 Protect Your Data                │
+│                                         │
+│  Set a 4-digit PIN to secure            │
+│  your SHG records                       │
+│                                         │
+│         ○ ○ ○ ○                         │
+│      [Numeric Keypad]                   │
+│                                         │
+│  Or use biometric authentication:       │
+│                                         │
+│    [Enable Fingerprint/Face ID]         │
+│                                         │
+│         [Set PIN]                       │
+│    [Skip for now]                       │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+#### Logic:
+```kotlin
+onPINEntered {
+    if (pin.length == 4) {
+        showConfirmationScreen()
+        if (confirmed) {
+            encryptAndSave(pin)
+            navigate to S-05 (Dashboard)
+        }
+    }
+}
+```
+
+---
+
+### **S-04: LOGIN SCREEN**
+
+**Purpose:** Daily authentication for app access
+
+#### UI Elements:
+```
+┌─────────────────────────────────────────┐
+│                                         │
+│        [App Logo]                       │
+│                                         │
+│    Mahila-Shakti Unnati                 │
+│                                         │
+│    🔒 Enter Your PIN                    │
+│                                         │
+│         ● ● ○ ○                         │
+│                                         │
+│      [Numeric Keypad]                   │
+│      1  2  3                            │
+│      4  5  6                            │
+│      7  8  9                            │
+│         0  ⌫                            │
+│                                         │
+│    [Use Fingerprint 👆]                 │
+│                                         │
+│    Forgot PIN? [Contact Admin]          │
+│                                         │
+└─────────────────────────────────────────┘
+```
+
+#### Validation:
+- **Max Attempts:** 5 (then 30-second lockout)
+- **Biometric Fallback:** If enabled
+
+#### Error States:
+```kotlin
+when {
+    incorrectPIN && attempts < 5 -> 
+        showError("Incorrect PIN. ${5-attempts} attempts left")
+    
+    attempts >= 5 -> 
+        lockScreen(30.seconds)
+        showError("Too many attempts. Try again in 30s")
+    
+    correct -> 
+        navigate to S-05 (Dashboard)
+}
+```
+
+---
+
+### **S-05: DASHBOARD (HOME SCREEN)** ⭐
+
+**Purpose:** Central hub with group overview & quick actions
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ☰  Mahila-Shakti Unnati        [🔔] [⚙️]   │
+├──────────────────────────────────────────────┤
+│                                              │
+│  📊 GROUP OVERVIEW                           │
+│  ┌──────────────────────────────────────┐   │
+│  │  Total Savings         ₹ 1,45,000    │   │
+│  │  Active Loans          ₹ 45,000      │   │
+│  │  Total Members         25            │   │
+│  │  Pending This Week     ₹ 5,000       │   │
+│  └──────────────────────────────────────┘   │
+│                                              │
+│  💡 AI TIP OF THE DAY                        │
+│  ┌──────────────────────────────────────┐   │
+│  │ 🎉 Great job! Your group's savings   │   │
+│  │ grew by 12% this month!              │   │
+│  └──────────────────────────────────────┘   │
+│                                              │
+│  QUICK ACTIONS                               │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  │
+│  │ 👥       │  │ 💰       │  │ 📝       │  │
+│  │ Members  │  │ Savings  │  │ Loans    │  │
+│  └──────────┘  └──────────┘  └──────────┘  │
+│                                              │
+│  RECENT ACTIVITY                             │
+│  • Anjali paid ₹500 savings (Today)         │
+│  • Sunita took loan ₹10,000 (2 days ago)    │
+│  • Rekha repaid EMI ₹2,000 (4 days ago)     │
+│                                              │
+│           [View Full Report →]               │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Navigation Bar (Bottom):
+```
+┌──────────────────────────────────────────────┐
+│  [🏠 Home] [👥 Members] [💰 Savings] [📋 Loans]│
+└──────────────────────────────────────────────┘
+```
+
+#### Data Refresh:
+```kotlin
+viewModel.groupStats.observe { stats ->
+    totalSavings = stats.sumOfPaidSavings()
+    activeLoans = stats.sumOfUnpaidLoans()
+    pendingThisWeek = stats.pendingSavingsCount()
+}
+```
+
+---
+
+### **S-06: MEMBERS LIST SCREEN**
+
+**Purpose:** View & manage all SHG members
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Members (25)          [+ Add]      │
+├──────────────────────────────────────────────┤
+│                                              │
+│  [🔍 Search members...]                      │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ [Photo] Anjali Sharma                  │ │
+│  │         Ph: +91-9876543210             │ │
+│  │         Joined: 12 Jan 2024            │ │
+│  │         Savings: ₹12,000  [→]          │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ [Photo] Sunita Devi                    │ │
+│  │         Ph: +91-9876543211             │ │
+│  │         Joined: 15 Jan 2024            │ │
+│  │         Savings: ₹8,500   [→]          │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  [Load More...]                              │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Features:
+- **Search:** Real-time filter by name/phone
+- **Sort:** By name/join date/savings
+- **Tap:** Navigate to S-08 (Member Detail)
+- **Pagination:** Load 20 members at a time
+
+#### Logic:
+```kotlin
+searchQuery.observe { query ->
+    filteredMembers = repository.searchMembers(query)
+}
+
+onMemberClick(memberId) {
+    navigate to S-08 with memberId
+}
+```
+
+---
+
+### **S-07: ADD/EDIT MEMBER SCREEN**
+
+**Purpose:** Create or update member profile
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Cancel    Add New Member       [Save]      │
+├──────────────────────────────────────────────┤
+│                                              │
+│       [📷 Upload Photo]                      │
+│       (Tap to select)                        │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Full Name *                            │ │
+│  │ [e.g., Anjali Sharma]                  │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Phone Number *                         │ │
+│  │ [+91-9876543210]                       │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Joining Date *                         │ │
+│  │ [📅 12/Jan/2024]                       │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Initial Savings (optional)             │ │
+│  │ [₹ 0]                                  │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│         [Save Member]                        │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Validation Rules:
+| Field | Rule |
+|-------|------|
+| Name | 2-50 chars, alphabets only |
+| Phone | 10 digits, unique in DB |
+| Join Date | Not future date |
+| Photo | Max 2MB, JPG/PNG |
+
+#### Logic:
+```kotlin
+onSaveClick {
+    if (validateAllFields()) {
+        if (isEditMode) {
+            repository.updateMember(member)
+        } else {
+            repository.insertMember(member)
+        }
+        showSuccess("Member saved successfully")
+        navigate back to S-06
+    } else {
+        highlightErrors()
+    }
+}
+```
+
+---
+
+### **S-08: MEMBER DETAIL SCREEN**
+
+**Purpose:** View complete member profile & history
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back                          [⋮ Menu]     │
+├──────────────────────────────────────────────┤
+│                                              │
+│      [Profile Photo]                         │
+│                                              │
+│      Anjali Sharma                           │
+│      +91-9876543210                          │
+│      Member since: 12 Jan 2024               │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ FINANCIAL SUMMARY                      │ │
+│  │ Total Savings:     ₹12,000             │ │
+│  │ Active Loans:      ₹5,000              │ │
+│  │ Last Payment:      5 days ago          │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  [View Savings History] [View Loans]         │
+│                                              │
+│  📈 CONTRIBUTION TIMELINE                    │
+│  ┌────────────────────────────────────────┐ │
+│  │ Week 15 Feb  ₹500   ✓ Paid            │ │
+│  │ Week 08 Feb  ₹500   ✓ Paid            │ │
+│  │ Week 01 Feb  ₹500   ⚠ Pending          │ │
+│  │ [Show More...]                         │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│         [Export Summary] [Share]             │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Menu Options (⋮):
+- Edit Member
+- Delete Member (with confirmation)
+- View Full Report
+
+---
+
+### **S-09: SAVINGS ENTRY SCREEN** ⭐
+
+**Purpose:** Record weekly savings for all members
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Weekly Savings           [Save All]│
+├──────────────────────────────────────────────┤
+│                                              │
+│  Week Ending: [📅 15 Feb 2024]               │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Anjali Sharma                          │ │
+│  │ Amount: [₹ 500]  [✓ Paid] [○ Pending] │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Sunita Devi                            │ │
+│  │ Amount: [₹ 500]  [○ Paid] [✓ Pending] │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Rekha Patel                            │ │
+│  │ Amount: [₹ 500]  [✓ Paid] [○ Pending] │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  [... 22 more members]                       │
+│                                              │
+│  ─────────────────────────────────────────   │
+│  Collected Today: ₹11,500 / ₹12,500          │
+│  Pending: 2 members                          │
+│                                              │
+│         [Save All Entries]                   │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Validation:
+- **Duplicate Check:** Prevent saving same week twice
+- **Amount:** Must be > 0
+- **Auto-total:** Updates in real-time
+
+#### Logic:
+```kotlin
+onSaveAllClick {
+    val entries = membersList.map { member ->
+        SavingsEntry(
+            memberId = member.id,
+            amount = member.enteredAmount,
+            status = member.selectedStatus, // PAID/PENDING
+            weekEnding = selectedDate
+        )
+    }
+    
+    // Check duplicates
+    if (repository.hasEntryForWeek(selectedDate)) {
+        showError("Entries for this week already exist!")
+        return
+    }
+    
+    repository.insertSavingsEntries(entries)
+    updateGroupCapital() // Trigger dashboard refresh
+    showSuccess("Savings recorded successfully")
+    navigate back to S-05 (Dashboard)
+}
+```
+
+---
+
+### **S-10: SAVINGS HISTORY SCREEN**
+
+**Purpose:** View complete savings timeline for a member
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Anjali's Savings History           │
+├──────────────────────────────────────────────┤
+│                                              │
+│  Total Saved: ₹12,000 (24 weeks)             │
+│                                              │
+│  [Filter: All / Paid / Pending]              │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Week Ending: 15 Feb 2024               │ │
+│  │ Amount: ₹500                           │ │
+│  │ Status: ✓ Paid                         │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Week Ending: 08 Feb 2024               │ │
+│  │ Amount: ₹500                           │ │
+│  │ Status: ✓ Paid                         │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Week Ending: 01 Feb 2024               │ │
+│  │ Amount: ₹500                           │ │
+│  │ Status: ⚠ Pending                      │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  [Load More...]                              │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+---
+
+### **S-11: LOANS LIST SCREEN**
+
+**Purpose:** View all active & past loans
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Loans                   [+ New]    │
+├──────────────────────────────────────────────┤
+│                                              │
+│  [Filter: Active / Completed / All]          │
+│                                              │
+│  ACTIVE LOANS (3)                            │
+│  ┌────────────────────────────────────────┐ │
+│  │ Sunita Devi                            │ │
+│  │ Loan: ₹10,000 @ 2% (6 months)          │ │
+│  │ Outstanding: ₹6,000                    │ │
+│  │ Next EMI: 20 Feb 2024  [→]             │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Rekha Patel                            │ │
+│  │ Loan: ₹5,000 @ 1.5% (3 months)         │ │
+│  │ Outstanding: ₹2,000                    │ │
+│  │ Next EMI: 18 Feb 2024  [→]             │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  COMPLETED LOANS (12)                        │
+│  [Show All →]                                │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+---
+
+### **S-12: CREATE LOAN SCREEN** ⭐
+
+**Purpose:** Issue new loan to member
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Cancel    New Loan Application   [Submit]  │
+├──────────────────────────────────────────────┤
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Select Member *                        │ │
+│  │ [Dropdown: All members]                │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ✓ Eligibility: Eligible                     │
+│  💰 Savings Balance: ₹12,000                 │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Loan Amount (₹) *                      │ │
+│  │ [10000]                                │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Interest Rate (%) *                    │ │
+│  │ [2.0]  (Default: 2%)                   │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Tenure (Months) *                      │ │
+│  │ [6]                                    │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Disbursement Date *                    │ │
+│  │ [📅 15 Feb 2024]                       │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ─────────────────────────────────────────   │
+│  📊 LOAN SUMMARY                             │
+│  Principal Amount:    ₹10,000                │
+│  Interest (SI):       ₹1,000                 │
+│  Total Repayable:     ₹11,000                │
+│  Monthly EMI:         ₹1,833                 │
+│  ─────────────────────────────────────────   │
+│                                              │
+│         [Issue Loan]                         │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Business Logic:
+```kotlin
+// Eligibility Check
+fun checkEligibility(memberId): Boolean {
+    val activeLoan = repository.getActiveLoan(memberId)
+    if (activeLoan != null) {
+        showError("Member already has an active loan!")
+        return false
+    }
+    
+    val savings = repository.getTotalSavings(memberId)
+    if (savings < MIN_SAVINGS_THRESHOLD) {
+        showError("Insufficient savings history")
+        return false
+    }
+    
+    return true
+}
+
+// Interest Calculation
+fun calculateInterest(principal, rate, tenure): Double {
+    return (principal * rate * tenure) / (100 * 12)
+}
+
+onIssueLoanClick {
+    if (validateFields() && checkEligibility(selectedMember)) {
+        val loan = Loan(
+            memberId = selectedMember,
+            amount = principal,
+            interestRate = rate,
+            tenure = tenure,
+            totalRepayable = principal + interest,
+            disbursementDate = selectedDate,
+            status = "ACTIVE"
+        )
+        repository.insertLoan(loan)
+        showSuccess("Loan issued successfully!")
+        navigate to S-13 (Loan Detail)
+    }
+}
+```
+
+---
+
+### **S-13: LOAN DETAIL SCREEN**
+
+**Purpose:** Track repayments & outstanding balance
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Loan Details          [⋮ Menu]     │
+├──────────────────────────────────────────────┤
+│                                              │
+│  Sunita Devi                                 │
+│  Loan ID: #L-2024-003                        │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ LOAN SUMMARY                           │ │
+│  │ Principal:        ₹10,000              │ │
+│  │ Interest:         ₹1,000 (2% × 6mo)    │ │
+│  │ Total Repayable:  ₹11,000              │ │
+│  │ Amount Paid:      ₹5,000               │ │
+│  │ Outstanding:      ₹6,000               │ │
+│  │ Status:           🟢 Active             │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  📅 REPAYMENT SCHEDULE                       │
+│  ┌────────────────────────────────────────┐ │
+│  │ EMI 1: ₹1,833  (20 Jan) ✓ Paid        │ │
+│  │ EMI 2: ₹1,833  (20 Feb) ✓ Paid        │ │
+│  │ EMI 3: ₹1,833  (20 Mar) ✓ Paid        │ │
+│  │ EMI 4: ₹1,833  (20 Apr) ⏳ Upcoming     │ │
+│  │ EMI 5: ₹1,833  (20 May) ○ Pending      │ │
+│  │ EMI 6: ₹1,835  (20 Jun) ○ Pending      │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│         [Record Repayment]                   │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Menu Options:
+- View Full History
+- Mark Loan as Completed
+- Export Loan Statement
+
+---
+
+### **S-14: RECORD REPAYMENT SCREEN**
+
+**Purpose:** Log EMI payment
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Cancel    Record Repayment       [Save]    │
+├──────────────────────────────────────────────┤
+│                                              │
+│  Loan: #L-2024-003 (Sunita Devi)             │
+│  Outstanding: ₹6,000                         │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Repayment Amount (₹) *                 │ │
+│  │ [1833]  (Suggested EMI)                │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Payment Date *                         │ │
+│  │ [📅 20 Feb 2024]                       │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ Notes (optional)                       │ │
+│  │ [Paid via cash]                        │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  ─────────────────────────────────────────   │
+│  After this payment:                         │
+│  New Outstanding: ₹4,167                     │
+│  Remaining EMIs: 3                           │
+│  ─────────────────────────────────────────   │
+│                                              │
+│         [Confirm Payment]                    │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Logic:
+```kotlin
+onConfirmPaymentClick {
+    val repayment = Repayment(
+        loanId = loan.id,
+        amount = enteredAmount,
+        date = selectedDate,
+        notes = notes
+    )
+    
+    repository.insertRepayment(repayment)
+    
+    // Update outstanding balance
+    loan.amountPaid += enteredAmount
+    if (loan.amountPaid >= loan.totalRepayable) {
+        loan.status = "COMPLETED"
+    }
+    repository.updateLoan(loan)
+    
+    showSuccess("Repayment recorded!")
+    navigate back to S-13
+}
+```
+
+---
+
+### **S-15: EXPORT & SHARE SCREEN**
+
+**Purpose:** Generate & share member/group summary
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Export Data                        │
+├──────────────────────────────────────────────┤
+│                                              │
+│  Select Data to Export:                      │
+│                                              │
+│  ○ Individual Member Summary                 │
+│  ● Full Group Report                         │
+│                                              │
+│  [If Individual selected]                    │
+│  ┌────────────────────────────────────────┐ │
+│  │ Select Member                          │ │
+│  │ [Dropdown]                             │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  Include:                                    │
+│  ☑ Savings History                           │
+│  ☑ Loan Details                              │
+│  ☑ Repayment Schedule                        │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ 📄 PREVIEW                             │ │
+│  │                                        │ │
+│  │ MAHILA-SHAKTI UNNATI                   │ │
+│  │ Group: Pragati Mahila Mandal           │ │
+│  │ Generated: 15 Feb 2024                 │ │
+│  │                                        │ │
+│  │ Total Savings: ₹1,45,000               │ │
+│  │ Active Loans: ₹45,000                  │ │
+│  │ Total Members: 25                      │ │
+│  │ ...                                    │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  [Generate Report]  [Share via...]           │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### Share Options:
+```kotlin
+onShareClick {
+    val summaryText = generateSummary()
+    
+    val shareIntent = Intent().apply {
+        action = Intent.ACTION_SEND
+        type = "text/plain"
+        putExtra(Intent.EXTRA_TEXT, summaryText)
+        putExtra(Intent.EXTRA_SUBJECT, "SHG Report - $groupName")
+    }
+    
+    startActivity(Intent.createChooser(shareIntent, "Share via"))
+}
+```
+
+#### Example Export Text:
+```
+═══════════════════════════════
+MAHILA-SHAKTI UNNATI
+SHG Financial Report
+═══════════════════════════════
+
+Group Name: Pragati Mahila Mandal
+Report Date: 15 Feb 2024
+
+GROUP SUMMARY
+─────────────────────────────
+Total Savings:      ₹1,45,000
+Active Loans:       ₹45,000
+Total Members:      25
+Pending This Week:  ₹5,000
+
+TOP SAVERS
+─────────────────────────────
+1. Anjali Sharma    ₹12,000
+2. Rekha Patel      ₹10,500
+3. Sunita Devi      ₹9,800
+
+ACTIVE LOANS
+─────────────────────────────
+Sunita Devi         ₹6,000 outstanding
+Rekha Patel         ₹2,000 outstanding
+
+Generated by Mahila-Shakti Unnati v1.0
+═══════════════════════════════
+```
+
+---
+
+### **S-16: GENAI TIPS SCREEN (OPTIONAL)**
+
+**Purpose:** Financial literacy module powered by AI
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Financial Tips                     │
+├──────────────────────────────────────────────┤
+│                                              │
+│  💡 AI-Powered Insights                      │
+│                                              │
+│  ┌────────────────────────────────────────┐ │
+│  │ 🎉 Congratulations!                    │ │
+│  │                                        │ │
+│  │ Your group's savings grew by 12%       │ │
+│  │ this month. Keep up the great work!    │ │
+│  │                                        │ │
+│  │ Tip: With consistent savings, your     │ │
+│  │ group can offer larger loans with      │ │
+│  │ better terms to members.               │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  📚 LEARN MORE                               │
+│  ┌────────────────────────────────────────┐ │
+│  │ • What is Simple Interest?             │ │
+│  │ • How to calculate EMI                 │ │
+│  │ • Benefits of regular savings          │ │
+│  │ • Managing group finances              │ │
+│  └────────────────────────────────────────┘ │
+│                                              │
+│  [Ask AI a Question]                         │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+#### AI Trigger Logic:
+```kotlin
+fun triggerAITip(event: FinancialEvent) {
+    when (event) {
+        is SavingsGrowth -> 
+            showTip("Your group saved ${event.percentage}% more this month!")
+        
+        is FirstLoan -> 
+            showTip("Great! You issued your first loan. Track repayments carefully.")
+        
+        is FullRepayment -> 
+            showTip("Excellent! All loans are fully paid. Your group's trust score is high!")
+    }
+}
+```
+
+---
+
+### **S-17: SETTINGS SCREEN**
+
+**Purpose:** App configuration
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Settings                           │
+├──────────────────────────────────────────────┤
+│                                              │
+│  GROUP SETTINGS                              │
+│  • Group Name                [Edit]          │
+│  • Weekly Meeting Day        [Thursday]      │
+│  • Default Interest Rate     [2.0%]          │
+│                                              │
+│  SECURITY                                    │
+│  • Change PIN                [→]             │
+│  • Enable Biometric          [Toggle ON]     │
+│                                              │
+│  NOTIFICATIONS                               │
+│  • Weekly Reminders          [Toggle ON]     │
+│  • Loan Due Alerts           [Toggle ON]     │
+│                                              │
+│  DATA MANAGEMENT                             │
+│  • Backup Data               [→]             │
+│  • Restore from Backup       [→]             │
+│  • Clear All Data            [→]             │
+│                                              │
+│  ABOUT                                       │
+│  • App Version: 1.0                          │
+│  • Developer: [Your Name]                    │
+│  • Help & Support            [→]             │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+---
+
+### **S-18: HELP & SUPPORT SCREEN**
+
+**Purpose:** User guidance
+
+#### UI Elements:
+```
+┌──────────────────────────────────────────────┐
+│ ← Back    Help & Support                     │
+├──────────────────────────────────────────────┤
+│                                              │
+│  QUICK HELP                                  │
+│  • How to add members?       [→]             │
+│  • How to record savings?    [→]             │
+│  • How to create a loan?     [→]             │
+│  • How to export data?       [→]             │
+│                                              │
+│  VIDEO TUTORIALS                             │
+│  🎥 Getting Started (2:30)   [Play]          │
+│  🎥 Managing Loans (3:15)    [Play]          │
+│                                              │
+│  CONTACT SUPPORT                             │
+│  📧 Email: support@mahilashakti.com          │
+│  📞 Phone: 1800-XXX-XXXX                     │
+│                                              │
+└──────────────────────────────────────────────┘
+```
+
+---
+
+## 3️⃣ NAVIGATION FLOW DIAGRAM
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                    APP LAUNCH                           │
+└────────────────────┬────────────────────────────────────┘
+                     │
+                     ▼
+            ┌────────────────┐
+            │  S-01: Splash  │
+            └────────┬───────┘
+                     │
+          ┌──────────┴──────────┐
+          │                     │
+    First Launch          Returning User
+          │                     │
+          ▼                     ▼
+  ┌───────────────┐    ┌────────────────┐
+  │ S-02: Setup   │    │ S-04: Login    │
+  └───────┬───────┘    └────────┬───────┘
+          │                     │
+          │                     │
+          └──────────┬──────────┘
+                     │
+                     ▼
+         ┌─────────────────────┐
+         │ S-05: DASHBOARD     │ ◄────┐
+         │     (Home)          │      │
+         └──────┬──────────────┘      │
+                │                     │
+    ┌───────────┼──────────┬──────────┤
+    │           │          │          │
+    ▼           ▼          ▼          │
+┌────────┐ ┌────────┐ ┌────────┐     │
+│Members │ │Savings │ │ Loans  │     │
+│ S-06   │ │ S-09   │ │ S-11   │     │
+└───┬────┘ └───┬────┘ └───┬────┘     │
+    │          │          │          │
+    ▼          ▼          ▼          │
+┌────────┐ ┌────────┐ ┌────────┐     │
+│Add/Edit│ │History │ │Create  │     │
+│ S-07   │ │ S-10   │ │ S-12   │     │
+└───┬────┘ └────────┘ └───┬────┘     │
+    │                     │          │
+    ▼                     ▼          │
+┌────────┐            ┌────────┐     │
+│Detail  │            │Detail  │     │
+│ S-08   │            │ S-13   │     │
+└────────┘            └───┬────┘     │
+                          │          │
+                          ▼          │
+                     ┌────────┐      │
+                     │Repay   │      │
+                     │ S-14   │      │
+                     └────────┘      │
+                                     │
+    ┌────────────────────────────────┤
+    │                                │
+    ▼                                │
+┌─────────┐                          │
+│Export   │──────────────────────────┘
+│ S-15    │
+└─────────┘
+```
+
+---
+
+## 4️⃣ USER WORKFLOWS
+
+### **WORKFLOW 1: First-Time App Setup**
+
+| Step | Screen | Action | Expected Result |
+|------|--------|--------|----------------|
+| 1 | S-01 | User installs & launches app | Splash screen appears |
+| 2 | S-02 | User enters group name, meeting day | Data saved to Room DB |
+| 3 | S-03 | User sets 4-digit PIN | PIN encrypted & stored |
+| 4 | S-05 | Dashboard loads | Shows "0 members, 0 savings" |
+
+---
+
+### **WORKFLOW 2: Add New Member**
+
+| Step | Screen | Action | Expected Result |
+|------|--------|--------|----------------|
+| 1 | S-05 | Tap "Members" quick action | Navigate to S-06 |
+| 2 | S-06 | Tap "+ Add" button | Navigate to S-07 |
+| 3 | S-07 | Fill name, phone, date, photo | Form validation passes |
+| 4 | S-07 | Tap "Save Member" | Member inserted to DB |
+| 5 | S-06 | Auto-navigate back | New member appears in list |
+
+**Error Handling:**
+- If phone number already exists → Show error: "Member with this phone already exists"
+- If name < 2 chars → Highlight field red: "Name too short"
+
+---
+
+### **WORKFLOW 3: Record Weekly Savings**
+
+| Step | Screen | Action | Expected Result |
+|------|--------|--------|----------------|
+| 1 | S-05 | Tap "Savings" quick action | Navigate to S-09 |
+| 2 | S-09 | Select week ending date | Load all members |
+| 3 | S-09 | Mark each member Paid/Pending | UI updates instantly |
+| 4 | S-09 | Tap "Save All Entries" | Validate no duplicates |
+| 5 | S-09 | Confirm save | Entries inserted to DB |
+| 6 | S-05 | Auto-navigate to dashboard | Total savings updated |
+
+**Error Handling:**
+- If entries for selected week exist → Error: "Savings for this week already recorded"
+- If amount = 0 → Warning: "Amount cannot be zero"
+
+---
+
+### **WORKFLOW 4: Issue New Loan**
+
+| Step | Screen | Action | Expected Result |
+|------|--------|--------|----------------|
+| 1 | S-05 | Tap "Loans" quick action | Navigate to S-11 |
+| 2 | S-11 | Tap "+ New" button | Navigate to S-12 |
+| 3 | S-12 | Select member from dropdown | Check eligibility |
+| 4 | S-12 | Enter amount, rate, tenure | Auto-calculate SI & EMI |
+| 5 | S-12 | Review loan summary | Display total repayable |
+| 6 | S-12 | Tap "Issue Loan" | Loan inserted to DB |
+| 7 | S-13 | Auto-navigate to loan detail | Show repayment schedule |
+
+**Error Handling:**
+- If member has active loan → Block with error: "Cannot issue loan. Existing loan pending."
+- If amount > group capital → Warning: "Insufficient group funds"
+
+---
+
+### **WORKFLOW 5: Record Loan Repayment**
+
+| Step | Screen | Action | Expected Result |
+|------|--------|--------|----------------|
+| 1 | S-13 | Tap "Record Repayment" | Navigate to S-14 |
+| 2 | S-14 | Enter amount & date | Auto-calculate new outstanding |
+| 3 | S-14 | Tap "Confirm Payment" | Repayment inserted to DB |
+| 4 | S-13 | Auto-navigate back | Outstanding balance updated |
+| 5 | S-13 | If fully paid | Loan status → "COMPLETED" |
+
+---
+
+### **WORKFLOW 6: Export & Share Data**
+
+| Step | Screen | Action | Expected Result |
+|------|--------|--------|----------------|
+| 1 | S-08 | Tap "Export Summary" | Navigate to S-15 |
+| 2 | S-15 | Select "Individual Member" | Choose member from dropdown |
+| 3 | S-15 | Select include options | Generate preview |
+| 4 | S-15 | Tap "Share via..." | Android share sheet opens |
+| 5 | External | Choose WhatsApp/SMS/Email | Share formatted text |
+
+---
+
+## 5️⃣ ERROR HANDLING & VALIDATION
+
+### **GLOBAL ERROR STATES**
+
+| Error Type | Trigger | UI Response | User Action |
+|------------|---------|-------------|-------------|
+| **Network Unavailable** | GenAI API call fails | Show toast: "AI tips unavailable. Working offline." | Dismiss |
+| **Database Corruption** | Room DB error | Show alert: "Data corrupted. Restore backup?" | Confirm/Cancel |
+| **Storage Full** | Photo upload fails | Error: "Storage full. Free up space." | Retry/Cancel |
+| **Invalid Input** | Form validation fails | Highlight fields in red + shake animation | Fix & retry |
+| **Duplicate Entry** | Save existing record | Error dialog: "Record already exists" | OK button |
+| **Permission Denied** | Camera/Storage access | Explain permission + redirect to settings | Grant/Deny |
+
+---
+
+### **FIELD VALIDATION RULES**
+
+| Field | Rule | Error Message |
+|-------|------|---------------|
+| Member Name | 2-50 chars, alphabets only | "Name must be 2-50 characters" |
+| Phone Number | Exactly 10 digits, unique | "Enter valid 10-digit number" |
+| Savings Amount | > 0, max 50,000 | "Amount must be between ₹1 - ₹50,000" |
+| Loan Amount | > 0, max group capital | "Amount exceeds group funds" |
+| Interest Rate | 0.1% - 20% | "Rate must be 0.1% - 20%" |
+| Tenure | 1-36 months | "Tenure: 1-36 months only" |
+| Date | Not future date | "Date cannot be in future" |
+
+---
+
+### **CONFIRMATION DIALOGS**
+
+```kotlin
+// Example: Delete Member
+showConfirmationDialog(
+    title = "Delete Member?",
+    message = "This will permanently delete Anjali Sharma and all associated records.",
+    positiveButton = "Delete" to {
+        repository.deleteMember(memberId)
+        showToast("Member deleted successfully")
+    },
+    negativeButton = "Cancel"
+)
+```
+
+---
+
+## 6️⃣ DATA VALIDATION LOGIC
+
+### **Room DB Schema**
+
+```kotlin
+@Entity(tableName = "members")
+data class Member(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    @ColumnInfo(name = "phone_number") val phoneNumber: String,
+    val photoUri: String?,
+    val joinDate: LocalDate,
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(
+    tableName = "savings_entries",
+    foreignKeys = [ForeignKey(
+        entity = Member::class,
+        parentColumns = ["id"],
+        childColumns = ["member_id"],
+        onDelete = ForeignKey.CASCADE
+    )]
+)
+data class SavingsEntry(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "member_id") val memberId: Long,
+    val amount: Double,
+    val weekEnding: LocalDate,
+    val status: SavingsStatus, // PAID, PENDING
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "loans")
+data class Loan(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "member_id") val memberId: Long,
+    val amount: Double,
+    val interestRate: Double,
+    val tenure: Int, // months
+    val totalRepayable: Double,
+    val amountPaid: Double = 0.0,
+    val disbursementDate: LocalDate,
+    val status: LoanStatus, // ACTIVE, COMPLETED
+    val createdAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "repayments")
+data class Repayment(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "loan_id") val loanId: Long,
+    val amount: Double,
+    val date: LocalDate,
+    val notes: String? = null,
+    val createdAt: Long = System.currentTimeMillis()
+)
+```
+
+---
+
+## 7️⃣ SECURITY PROTOCOLS
+
+### **PIN Encryption**
+
+```kotlin
+// Using Android KeyStore + AES
+object SecurityManager {
+    fun encryptPIN(pin: String): ByteArray {
+        val keyStore = KeyStore.getInstance("AndroidKeyStore")
+        keyStore.load(null)
+        
+        val secretKey = keyStore.getKey("PIN_KEY", null) as SecretKey
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, secretKey)
+        
+        return cipher.doFinal(pin.toByteArray())
+    }
+    
+    fun verifyPIN(enteredPIN: String, storedHash: ByteArray): Boolean {
+        val decrypted = decryptPIN(storedHash)
+        return enteredPIN == decrypted
+    }
+}
+```
+
+### **Database Encryption**
+
+```kotlin
+// Using SQLCipher
+val passphrase = SecurityManager.getDeviceID()
+val db = Room.databaseBuilder(context, AppDatabase::class.java, "shg.db")
+    .openHelperFactory(SupportFactory(passphrase))
+    .build()
+```
+
+---
+
+## 8️⃣ PERFORMANCE OPTIMIZATIONS
+
+| Optimization | Implementation |
+|--------------|----------------|
+| **Lazy Loading** | Load 20 members per page in RecyclerView |
+| **Image Caching** | Use Coil/Glide for efficient photo loading |
+| **Background Tasks** | All DB operations in coroutines (Dispatchers.IO) |
+| **LiveData Observables** | Update UI only when data changes |
+| **Indexed Queries** | Add @Index on member_id, week_ending columns |
+
+---
+
+## 9️⃣ TESTING CHECKLIST
+
+| Test Case | Expected Result | Status |
+|-----------|----------------|--------|
+| Add member with duplicate phone | Show error dialog | ☐ |
+| Record savings for same week twice | Block with error | ☐ |
+| Issue loan to member with active loan | Display eligibility error | ☐ |
+| Calculate SI for ₹10,000 @ 2% × 6mo | SI = ₹1,000, Total = ₹11,000 | ☐ |
+| Export data & share via WhatsApp | Intent opens with formatted text | ☐ |
+| Rotate device during form entry | Data persists (ViewModel) | ☐ |
+| Upgrade app from v1.0 to v1.1 | DB migration successful | ☐ |
+| Enter negative savings amount | Validation error | ☐ |
+
+---
+
+## 🔟 FINAL DEPLOYMENT CHECKLIST
+
+✅ All 18 screens implemented  
+✅ MVVM architecture with Repository pattern  
+✅ Room DB with proper migrations  
+✅ PIN/Biometric authentication  
+✅ Input validation on all forms  
+✅ Error handling & user-friendly messages  
+✅ Export & share functionality  
+✅ GenAI integration (optional)  
+✅ Unit tests for ViewModels & DAOs  
+✅ UI tests for critical flows  
+✅ Tested on low-end devices (2GB RAM)  
+✅ APK signed with release key  
+✅ ProGuard enabled  
+✅ Privacy policy & permissions declared  

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Mahila-Shakti Unnati</string>
+    <string name="gcm_defaultSenderId" translatable="false">786699484488</string>
+    <string name="google_api_key" translatable="false">AIzaSyDmHcoQ21YBPaW7X6fI8AGiMS0vb3-jROQ</string>
+    <string name="google_app_id" translatable="false">1:786699484488:android:5df5d4399806590c35877d</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyDmHcoQ21YBPaW7X6fI8AGiMS0vb3-jROQ</string>
+    <string name="google_storage_bucket" translatable="false">mahila01.firebasestorage.app</string>
+    <string name="project_id" translatable="false">mahila01</string>
+    <style name="Theme.MahilaShaktiUnnati" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#FFF8F3</item>
+        <item name="android:statusBarColor">#6A1B9A</item>
+    </style>
+</resources>
